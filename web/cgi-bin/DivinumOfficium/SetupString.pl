@@ -224,10 +224,9 @@ sub get_dayname_for_condition {
   my $vesp_or_comp = ($hora =~ /Vespera/i) || ($hora =~ /Completorium/i);
   return 'Epiphaniæ' if ($month == 1 && ($day == 6 || ($day == 5 && $vesp_or_comp)));
   return 'Baptismatis Domini' if ($month == 1 && ($day == 13 || ($day == 12 && $vesp_or_comp)));
-  return 'Tridui Sacri' if $winner =~ /Quad6\-[456]/;
-  return 'in Cœna Domini' if $winner =~ /Quad6\-4/;
-  return 'in Parasceve' if $winner =~ /Quad6\-5/;
-  return 'Sabbato Sancto' if $winner =~ /Quad6\-6/;
+  return 'Tridui Sacri in Cœna Domini' if $winner =~ /Quad6\-4/;
+  return 'Tridui Sacri in Parasceve' if $winner =~ /Quad6\-5/;
+  return 'Tridui Sacri Sabbato Sancto' if $winner =~ /Quad6\-6/;
   return 'Vigilia Paschalis' if $winner =~ /Pasc0\-0/ && $vesp_or_comp && $dayofweek == 6;
   return 'regis DNJC' if ($winner =~ /10\-DU/ || $commemoratio =~ /10\-DU/);
   return 'Omnium Defunctorum'
@@ -761,13 +760,14 @@ sub setupstring($$%) {
       if (@baserank) {
         my @newrank = split(';;', ${$new_sections}{Rank});
         my $office = ${$new_sections}{Officium};
-        $office =~ s/\s+$//;
+        $office =~ s/\s+$//s;
+        $newrank[0] =~ s/\s+$//s;
         $baserank[0] = $office || $newrank[0];
         ${$new_sections}{Rank} = join(';;', @baserank);
       } elsif (exists(${$new_sections}{Officium})) {
         my @newrank = split(';;', ${$new_sections}{Rank});
         $newrank[0] = ${$new_sections}{Officium};
-        $newrank[0] =~ s/\s+$//;
+        $newrank[0] =~ s/\s+$//s;
         ${$new_sections}{Rank} = join(';;', @newrank);
       }
 
@@ -844,7 +844,7 @@ sub setupstring($$%) {
 
   # Safeguard [Rank] to allow changing Rank and inherit Officium via section inclusions
   if (exists($sections{'Officium'})) {
-    $sections{'Officium'} =~ s/\s+$//;
+    $sections{'Officium'} =~ s/\s*$//s;
     $sections{'Rank'} =~ s/^.*?;;/$sections{'Officium'};;/;
   }
 
@@ -911,11 +911,7 @@ sub officestring($$;$) {
   my %m = %{setupstring($lang, subdirname('Tempora', $version) . "$monthday.txt")};
 
   foreach my $key (keys %m) {
-    if (($version =~ //i && $key =~ /Rank/i)) {
-      ;
-    } else {
-      $s{$key} = $m{$key};
-    }
+    $s{$key} = $m{$key};
   }
   return \%s;
 }

@@ -5,7 +5,7 @@ use utf8;
 
 sub uuid {
   open my $fh, "/proc/sys/kernel/random/uuid";
-  scalar <$fh>;
+  (scalar <$fh>) =~ s/\s+$//r;
 }
 
 # If uuid() fails due to environment let's produce a standardised UID instead
@@ -143,7 +143,7 @@ sub abbreviate_entry {
   s/post Octavam/post Oct./;
   s/Augusti/Aug./;
   s/(Septem|Octo|Novem|Decem)bris/${1}b./;
-  s/\&amp; /&/g;
+  s/\&amp;\s?/&/g;
   s/\<.*?\>//g;
   $_;
 }
