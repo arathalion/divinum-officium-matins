@@ -1,6 +1,7 @@
 C1           Commune Apostolorum
 C1a          Commune Evangelistarum
 C1ap         Commune Evangelistarum tempore Paschali
+C1v          Vigilia Apostolorum
 C2           Commune Unius Martyris Pontificis
 C2ap         Commune unius Martyris Tempore Paschali
 C2b          Commune unius Summi Pontificis et Martyris
@@ -20,9 +21,9 @@ C6           Commune Unius Virginis et Martyris
 C6a          Commune Virginum tantum
 C7a          Commune non Virginum non Martyrum
 C7b          Commune plurimarum non Virginum Martyrum
-C8           Commune Dedicationis Ecclesiae
+C8           Commune Dedicationis Ecclesiæ
 C10          Sanctæ Mariæ Sabbato (a Trinitate usque ad Adventum)
 C10Pasc      Sanctæ Mariæ Sabbato (tempore Paschali)
 C10b         Sanctæ Mariæ Sabbato (a Nativitate usque ad Purificationem)
 C10c         Sanctæ Mariæ Sabbato (post Purificationem usque ad Dominicam Palmarum)
-C11          In Festis Beatae Mariae Virginis
+C11          In Festis Beatæ Mariæ Virginis

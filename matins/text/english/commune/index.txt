@@ -1,6 +1,7 @@
 C1           Common of Apostles
 C1a          Common of Evangelists
 C1ap         Common of Evangelists in Paschaltide
+C1v          Vigilia Apostolorum
 C2           Common of a Single Martyr Bishop
 C2ap         Common of a Single Martyr in Paschaltide
 C2b          Common of a Single Martyr Pope
@@ -25,4 +26,4 @@ C10          Our Lady's Saturday (from Trinity to Advent)
 C10Pasc      Our Lady's Saturday (in Paschaltide)
 C10b         Our Lady's Saturday (from Christmas to the Purification)
 C10c         Our Lady's Saturday (from the Purification to Palm Sunday)
-C11          Feasts of the Blessed Virgin Mary
+C11          In Festis Beatae Mariae Virginis

@@ -8,7 +8,8 @@ Sancti/01-14.txt: Lectio6beginning, Lectio6recentaddition, Lectio9, Lectio94
 Sancti/01-15.txt: Lectio9, Lectio94
 Sancti/01-16.txt: Lectio94
 Sancti/01-17.txt: Lectio94
-Sancti/01-20.txt: Lectio94
+Sancti/01-18.txt: Lectio9
+Sancti/01-20.txt: Lectio4_, Lectio4_media, Lectio94
 Sancti/01-21.txt: Lectio94
 Sancti/01-22.txt: Lectio94
 Sancti/01-23.txt: Lectio94

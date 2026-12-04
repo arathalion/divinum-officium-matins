@@ -291,7 +291,7 @@ Pent20-0     Twentieth Sunday after Pentecost
 Pent21-0     Twenty-first Sunday after Pentecost
 Pent22-0     Twenty-second Sunday after Pentecost
 Pent23-0     Twenty-third Sunday after Pentecost
-Pent24-0     Dominica XXIV et ultima Post Pentecosten
+Pent24-0     Twenty-fourth and Last Sunday after Pentecost
 081-0        First Sunday of August
 081-1        Monday of the first week of August
 081-2        Tuesday of the first week of August

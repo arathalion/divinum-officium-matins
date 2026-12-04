@@ -131,7 +131,7 @@
 06-10        S. Margaritæ Reginæ Viduæ
 06-11        S. Barnabæ Apostoli
 06-12        S. Joannis a S. Facundo Confessoris
-06-12o       Ss. Basilidis, Cyrini, Naboris and Nazarii Martyrum
+06-12o       Ss. Basilidis, Cyrini, Naboris et Nazarii Martyrum
 06-13        S. Antonii de Padua Confessoris et Ecclesiæ Doctoris
 06-14        S. Basilii Magni, Episcopis Confessoris et Ecclesiæ Doctoris
 06-15        Ss. Viti, Modesti atque Crescentiæ Martyrum
@@ -293,7 +293,7 @@
 11-03oct     Tertia die infra Octavam Omnium Sanctorum
 11-03sec     In Commemoratione Omnium Fidelium Defunctorum
 11-04        S. Caroli Episcopi et Confessoris
-11-04cc      Ss. Mart. Vitalis et Agricolæ
+11-04cc      Ss. Vitalis et Agricolæ, Martyrum
 11-05oct     Quinta die infra Octavam Omnium Sanctorum
 11-06oct     Sexta die infra Octavam Omnium Sanctorum
 11-07oct     Septima die infra Octavam Omnium Sanctorum
@@ -305,7 +305,7 @@
 11-10o       Ss. Tryphonis, Respicii, et Nymphæ Virg., Martyrum
 11-11        S. Martini Episcopi et Confessoris
 11-11cc      S. Mennæ Martyris
-11-12        S. Martini Papæ et Martyris
+11-12        S. Martini I Papæ et Martyris
 11-13        S. Didaci Confessoris
 11-14        S. Josaphat Episcopi et Martyris
 11-15        S. Alberti Magni Episcopi Confessoris et Ecclesiæ Doctoris
@@ -323,7 +323,7 @@
 11-24o       S. Chrysogoni Martyris
 11-25        S. Catharinæ Virginis et Martyris
 11-26        S. Silvestri Abbatis
-11-26t       S. Petri Alexandrini Martyris
+11-26t       S. Petri Alexandrini Episcopi et Martyris
 11-29        In Vigilia S. Andreæ Apostoli
 11-30        S. Andreæ Apostoli
 12-02        S. Bibianæ Virginis et Martyris
