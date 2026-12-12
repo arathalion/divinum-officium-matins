@@ -189,7 +189,33 @@ class TestDatesRangesAndCounts(unittest.TestCase):
         self.assertEqual(S.clean("14. Let Us explain briefly."), "Let Us explain briefly.")
 
 
+class TestReferencesDropped(unittest.TestCase):
+    def test_references_are_not_spoken(self):
+        self.assertEqual(S.clean("He said He shall go before Him in the spirit and power of Elias, (Luke i. 17.)"),
+                         "He said He shall go before Him in the spirit and power of Elias.")
+        self.assertEqual(S.clean("Matth. xvii. 10-12."), ".")
+        self.assertEqual(S.clean("“I am the Way.” (John XIV, 6.)"), "“I am the Way.”")
+        self.assertEqual(S.clean("Colossians, (iv, 14): Luke the physician"), "Colossians, Luke the physician")
+        self.assertEqual(S.clean("Acts of the Apostles. (v, 40; xvi, 23.) They went"), "Acts of the Apostles. They went")
+        self.assertEqual(S.clean("of whom we read, in Chron. xxiv. 22, that he"), "of whom we read, in Chronicles, that he")
+        self.assertEqual(S.clean("shall be shut (xliv. 2.)"), "shall be shut.")
+        self.assertEqual(S.clean("Pope John I, 526"), "Pope John the First, five hundred and twenty-six")
+
+    def test_reference_only_line_is_not_a_segment(self):
+        doc = {"date": "2026-12-13", "title": {"local": "Test"}, "lessons": [
+            {"number": 1, "translation": {"parts": [{"paragraphs": ["Matth. xvii. 10-12.", "At that time."]}]}}]}
+        spoken = [x for x, _ in S.script(doc)]
+        self.assertNotIn(".", spoken)
+        self.assertIn("At that time.", spoken)
+
+
 class TestReferencesAndRegnal(unittest.TestCase):
+    def setUp(self):
+        S.SPEAK_REFERENCES = True
+
+    def tearDown(self):
+        S.SPEAK_REFERENCES = False
+
     def test_existing_and_extended_scripture_references(self):
         self.assertEqual(S.clean("(John i. 2)"), "John one, two")
         self.assertEqual(S.clean("(Matth. xiii. 41)"), "Matthew thirteen, forty-one")

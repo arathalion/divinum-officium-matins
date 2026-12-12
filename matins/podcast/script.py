@@ -234,20 +234,62 @@ _BARE_REF = re.compile(r"\((I?[ivxlc]+)[.,]\s?(" + _VERSES + r")(" + _CHAIN + r"
 _BARE_ARABIC = re.compile(r"\((\d+):(" + _VERSES + r")[.,]?\)")
 
 
+# Matins does not read out chapter and verse; True speaks them ("John one, two") instead.
+SPEAK_REFERENCES = False
+
+
+def _mark(f):
+    """Wrap a converted reference in markers so clean() can drop it from the spoken text."""
+    def sub(m):
+        r = f(m)
+        if r == m.group(0):
+            return r
+        tail = "." if r.endswith(".") else ""
+        return "\x01" + (r[:-1] if tail else r) + "\x02" + tail
+    return sub
+
+
+_MARKED = re.compile(r"\s*([(\[]\s*)?\x01[^\x02]*\x02(\s*[.,;:]?\s*[)\]])?")
+
+
+_AFTER_PREP = re.compile(r"\b(in|from)\s+\x01([^\x02]*)\x02")
+_BOOK_ONLY = re.compile(r"((?:(?:First|Second|Third|Fourth) )?(?!chapter\b)[A-Z][A-Za-z]*(?: of the [A-Z][a-z]+| of [A-Z][a-z]+)?)\b")
+
+
+def drop_references(s):
+    """Scripture references are not read aloud at Matins: remove them, with their brackets."""
+    def sub(m):
+        close = m.group(2) or ""
+        if m.group(1):
+            return re.sub(r"[\s)\]]", "", close)
+        return close.strip()
+    # "we read in Chron. xxiv. 22, that" keeps the book: "we read in Chronicles, that".
+    s = _AFTER_PREP.sub(lambda m: f"{m.group(1)} {_BOOK_ONLY.match(m.group(2)).group(1)}"
+                        if _BOOK_ONLY.match(m.group(2)) else m.group(0), s)
+    s = _MARKED.sub(sub, s)
+    s = re.sub(r"\s+([.,;:?!])", r"\1", s)
+    s = re.sub(r"[,;:]+([.?!])", r"\1", s)
+    s = re.sub(r"([,;:])[,;:]+", r"\1", s)
+    s = re.sub(r"\(\s*\)|\[\s*\]", "", s)
+    s = re.sub(r"([.?!][\u201d\u2019\"'])\.", r"\1", s)  # “I am the Way.” (John xiv. 6.)
+    s = re.sub(r"(?<!\.)\.\.(?!\.)", ".", s)  # a stop left on each side of a dropped reference
+    return s.strip()
+
+
 def references(s):
-    s = _REF.sub(_ref, s)
-    s = _REF_ARABIC.sub(_ref_arabic, s)
-    s = _REF_SINGLE.sub(lambda m: f"{m.group(1)} {words(int(m.group(2)))}", s)
+    s = _REF.sub(_mark(_ref), s)
+    s = _REF_ARABIC.sub(_mark(_ref_arabic), s)
+    s = _REF_SINGLE.sub(_mark(lambda m: f"{m.group(1)} {words(int(m.group(2)))}"), s)
     # A reference to the book just named gives only chapter and verse: "(xviii. 35.)", "(iv, 14)", "(v, 40; xvi, 23.)".
-    s = _BARE_REF.sub(
+    s = _BARE_REF.sub(_mark(
         lambda m: f"(chapter {words(roman(m.group(1)))}, {_verses(m.group(2))}{_format_chain(m.group(3))})"
                   + ("." if m.group(0).endswith(".)") else "")
-        if roman(m.group(1)) else m.group(0),
+        if roman(m.group(1)) else m.group(0)),
         s,
     )
-    s = _BARE_ARABIC.sub(
+    s = _BARE_ARABIC.sub(_mark(
         lambda m: f"(chapter {words(int(m.group(1)))}, {_verses(m.group(2))})"
-                  + ("." if m.group(0).endswith(".)") else ""),
+                  + ("." if m.group(0).endswith(".)") else "")),
         s,
     )
     # Inline parenthesized verse numbers in homilies: "(30)", "(29)", "(32,)", ", (22.)".
@@ -379,6 +421,7 @@ def spoken_numbers(s):
 def clean(s):
     s = martyrology_heading(s)
     s = references(s)
+    s = s.replace("\x01", "").replace("\x02", "") if SPEAK_REFERENCES else drop_references(s)
     s = _ROMAN_ONE.sub(_one, s)
     for pat, rep in PRONOUNCE:
         s = re.sub(pat, rep, s)
@@ -426,7 +469,7 @@ def script(doc):
     seg = []
 
     def say(text, pause=SENTENCE):
-        seg.extend(sentences(clean(text)))
+        seg.extend(x for x in sentences(clean(text)) if re.search(r"[A-Za-z]", x[0]))
         if seg:
             seg[-1][1] = pause
 
