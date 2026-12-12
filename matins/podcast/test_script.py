@@ -201,6 +201,10 @@ class TestReferencesDropped(unittest.TestCase):
         self.assertEqual(S.clean("shall be shut (xliv. 2.)"), "shall be shut.")
         self.assertEqual(S.clean("Pope John I, 526"), "Pope John the First, five hundred and twenty-six")
 
+    def test_abbreviated_saint(self):
+        self.assertEqual(S.clean("Commemoration of: S. Menna, Martyr"), "Commemoration of Saint Menna, Martyr")
+        self.assertEqual(S.clean("SS. Tryphon and Respicius"), "Saints Tryphon and Respicius")
+
     def test_reference_only_line_is_not_a_segment(self):
         doc = {"date": "2026-12-13", "title": {"local": "Test"}, "lessons": [
             {"number": 1, "translation": {"parts": [{"paragraphs": ["Matth. xvii. 10-12.", "At that time."]}]}}]}

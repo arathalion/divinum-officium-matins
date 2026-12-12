@@ -426,6 +426,9 @@ def clean(s):
     for pat, rep in PRONOUNCE:
         s = re.sub(pat, rep, s)
     s = re.sub(r"\bSts\.", "Saints", s)
+    s = re.sub(r"\bSS\. (?=[A-Z])", "Saints ", s)
+    s = re.sub(r"\bS\. (?=[A-Z])", "Saint ", s)  # "Commemoration of: S. Menna"
+    s = re.sub(r"\bCommemoration of:", "Commemoration of", s)
     s = re.sub(r"\bSt\.", "Saint", s)
     s = s.replace("(", "").replace(")", "").replace("[", "").replace("]", "")
     s = re.sub(r"\b([A-Z][a-z]+) (X{0,3}(?:IX|IV|V?I{0,3}))\b(\.?)", _regnal, s)
