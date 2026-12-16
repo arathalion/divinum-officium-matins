@@ -179,7 +179,7 @@ def martyrology_page(la, local, lang_attr):
     def cell(m, head, note):
         if not m:
             return ""
-        out = [f'<p class="head">{head}</p>']
+        out = [f'<p class="head">{self_link("martyrology", head)}</p>']
         out.append(f'<p class="rubric" style="text-align:center">{note}</p>' if note else "")
         if m["heading"]:
             out.append(f'<p class="title">{esc(m["heading"])}</p>')
@@ -191,7 +191,7 @@ def martyrology_page(la, local, lang_attr):
         return "".join(out)
 
     note = "Read at Prime today, announcing tomorrow"
-    return ('<section class="martyrology"><div class="pair">'
+    return ('<section class="martyrology" id="martyrology"><div class="pair">'
             f'<div class="la" lang="la">{cell(la, "Martyrologium", "")}</div>'
             f'<div class="en" lang="{lang_attr}">{cell(local, "Martyrology", note)}</div>'
             '</div></section>')
@@ -300,19 +300,37 @@ def render_email(day, la_title, title, rank, date, cal_name, vernacular, comms=(
 STAR = ' <span class="star">*</span> '
 
 
-def page_cell(kind, items):
+def self_link(anchor, inner):
+    """Text that links to its own block, so a reader can copy a link to it."""
+    return f'<a class="self" href="#{anchor}">{inner}</a>' if anchor else inner
+
+
+def page_cell(kind, items, anchor=None):
     if kind == "resp":
         out = []
         for i in items:
             if i[0] == "R":
                 t = esc(i[1]) + (f' <span class="star">*</span> {esc(i[2])}' if i[2] else "")
-                out.append(f'<p><span class="rv">℟.{" br." if len(i) > 3 else ""}</span> {t}</p>')
+                mark = self_link(anchor if not out else None, f'℟.{" br." if len(i) > 3 else ""}')
+                out.append(f'<p><span class="rv">{mark}</span> {t}</p>')
             else:
                 out.append(f'<p><span class="rv">℣.</span> {esc(i[1]).replace(" * ", STAR)}</p>')
         return "".join(out)
     if kind == "text":
         return "".join(f"<p>{esc(i)}</p>" for i in items)
+    if kind in ("head", "tedeum"):
+        return "".join(f'<p class="{kind}">{self_link(anchor, esc(i))}</p>' for i in items)
     return "".join(f'<p class="{kind}">{esc(i)}</p>' for i in items)
+
+
+NOCTURNS = [("In I Nocturno", "First Nocturn"), ("In II Nocturno", "Second Nocturn"),
+            ("In III Nocturno", "Third Nocturn")]
+
+
+def nocturn_of(n, count):
+    """Nocturn (1-3) of lesson n when the office has three nocturns: nine lessons, or twelve
+    in the monastic breviaries. None for a single nocturn or a short lesson."""
+    return (n - 1) // (count // 3) + 1 if count in (9, 12) else None
 
 
 def render_page(la_title, title, rank, date, lessons_pairs, lang_attr, comms=(), mart=(None, None)):
@@ -324,14 +342,34 @@ def render_page(la_title, title, rank, date, lessons_pairs, lang_attr, comms=(),
     if comms:
         parts.append(f'<div class="pair comm"><div class="la" lang="la"><p class="rubric">{esc(comm_line(comms, 0))}</p></div>'
                      f'<div class="en" lang="{lang_attr}"><p class="rubric">{esc(comm_line(comms, 1))}</p></div></div>')
+    count = sum(1 for _, _, _, brevis in lessons_pairs if not brevis)
+    nocturn = None
     for n, la, local, brevis in lessons_pairs:
         same = body_words(la) and body_words(la) == body_words(local)
         rows = layout.lesson_rows(n, la, local, untranslated=same, heads=SINGLE.get(brevis))
-        parts.append('<section class="lesson">')
+        noc = None if brevis else nocturn_of(n, count)
+        if noc != nocturn:
+            if nocturn:
+                parts.append("</section>")
+            if noc:
+                la_h, en_h = (self_link(f"nocturn-{noc}", h) for h in NOCTURNS[noc - 1])
+                parts.append(f'<section class="nocturn" id="nocturn-{noc}">'
+                             f'<div class="pair"><div class="la" lang="la"><p class="head nocturn">{la_h}</p></div>'
+                             f'<div class="en" lang="{lang_attr}"><p class="head nocturn">{en_h}</p></div></div>')
+            nocturn = noc
+        parts.append(f'<section class="lesson" id="lesson-{n}">')
+        seen = set()
         for kind, a, b in rows:
-            parts.append(f'<div class="pair{" resp" if kind == "resp" else ""}">'
-                         f'<div class="la" lang="la">{page_cell(kind, a)}</div>'
-                         f'<div class="en" lang="{lang_attr}">{page_cell(kind, b)}</div></div>')
+            # The responsory takes several rows: the first carries its id and link.
+            anchor = None if kind in seen else {"head": f"lesson-{n}", "resp": f"responsory-{n}",
+                                                "tedeum": "te-deum"}.get(kind)
+            seen.add(kind)
+            attrs = f' id="{anchor}"' if anchor and kind != "head" else ""
+            parts.append(f'<div class="pair{" resp" if kind == "resp" else ""}"{attrs}>'
+                         f'<div class="la" lang="la">{page_cell(kind, a, anchor)}</div>'
+                         f'<div class="en" lang="{lang_attr}">{page_cell(kind, b, anchor)}</div></div>')
+        parts.append("</section>")
+    if nocturn:
         parts.append("</section>")
     parts.append(martyrology_page(mart[0], mart[1], lang_attr))
     return {"title": f"Matins for {when}: {title}", "html": "\n".join(parts)}
