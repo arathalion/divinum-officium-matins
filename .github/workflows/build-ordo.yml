@@ -1,0 +1,104 @@
+name: Build core Ordos
+
+# Builds full-year Ordo JSON files for core Divinum Officium calendars and
+# uploads them to Cloudflare R2 (ordo/base/<calendar>/<lang>/<year>.json and
+# ordo/manifest.json). Runs monthly to stay ahead of year rollovers and can be
+# triggered manually after calendar/rubrics updates.
+on:
+  schedule:
+    - cron: "30 3 1 * *"   # 03:30 UTC on the 1st of each month
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Comma-separated years (blank = current and next year)"
+        type: string
+        default: ""
+      calendars:
+        description: "Comma-separated calendar slugs (or 'all')"
+        type: string
+        default: "1954,divino-afflatu-1962,1960,monastic-1930,monastic-1963,dominican-1962"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ordo
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'arathalion/divinum-officium-matins'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Perl modules for the engine
+        run: sudo apt-get update -q && sudo apt-get install -y -q libcgi-pm-perl
+
+      - name: Build core Ordo JSON files
+        run: |
+          years="${{ inputs.years }}"
+          if [ -z "$years" ]; then
+            y=$(date -u +%Y)
+            years="${y},$((y + 1))"
+          fi
+          calendars="${{ inputs.calendars }}"
+          if [ -z "$calendars" ]; then
+            calendars="1954,divino-afflatu-1962,1960,monastic-1930,monastic-1963,dominican-1962"
+          fi
+          python3 matins/ordo/build_ordo.py \
+            --years "$years" \
+            --calendars "$calendars" \
+            --out "$RUNNER_TEMP/ordo"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ordo
+          path: ${{ runner.temp }}/ordo
+          retention-days: 3
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.repository == 'arathalion/divinum-officium-matins'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      R2_ACCOUNT_ID: 4fdd6f78581627b29dddc8606767ce1e
+      R2_BUCKET: matutinum
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ordo
+          path: ${{ runner.temp }}/ordo
+
+      - name: Verify output paths
+        run: |
+          cd "$RUNNER_TEMP/ordo"
+          unexpected=$(find . -mindepth 1 \( -type f -o -type d \) -printf '%P\n' | grep -Ev \
+            '^(manifest\.json|base|base/[a-z0-9-]{1,32}|base/[a-z0-9-]{1,32}/[a-z]{2}|base/[a-z0-9-]{1,32}/[a-z]{2}/[0-9]{4}\.json)$' || true)
+          other=$(find . -mindepth 1 ! -type f ! -type d -printf '%P\n')
+          if [ -n "$unexpected$other" ]; then
+            echo "Unexpected files in ordo output:"; printf '%s\n' $unexpected $other
+            exit 1
+          fi
+          echo "$(find . -type f | wc -l) files verified"
+
+      - name: Install boto3
+        run: pip install -q boto3
+
+      - name: Upload to R2
+        run: python3 matins/ordo/upload_r2.py --dir "$RUNNER_TEMP/ordo"
