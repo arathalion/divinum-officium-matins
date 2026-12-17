@@ -1,0 +1,46 @@
+# Hardened, stateless container for matutinum.org's private Ordo & diff-day Matins builder.
+# Designed for read-only rootfs with a writable tmpfs mounted at /tmp.
+FROM debian:trixie-slim
+
+ARG RULES_VERSION=dev
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    perl \
+    libcgi-pm-perl \
+    python3 \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd --system --uid 10001 --home-dir /nonexistent --shell /usr/sbin/nologin builder
+
+WORKDIR /app
+
+# Copy only the engine, liturgical text data, and Matins/Ordo tooling (no git history)
+COPY web /app/web
+COPY matins /app/matins
+
+RUN chmod +x /app/matins/ordo/ordo_day.pl \
+             /app/matins/ordo/build_ordo.py \
+             /app/matins/ordo/builder/server.py \
+             /app/matins/tools/harvest_day.pl \
+             /app/web/cgi-bin/horas/*.pl \
+             /app/web/cgi-bin/missa/*.pl \
+             /app/web/cgi-bin/admin/*.pl
+
+ENV RULES_VERSION=${RULES_VERSION} \
+    BUILDER_HOST=0.0.0.0 \
+    BUILDER_PORT=8080 \
+    MAX_CONCURRENCY=2 \
+    BUILD_WORKERS=2 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PERL5OPT="" \
+    PERL5DB=""
+
+USER builder
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3)" || exit 1
+
+CMD ["python3", "/app/matins/ordo/builder/server.py"]

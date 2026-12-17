@@ -55,8 +55,8 @@ COLOR_LATIN_TO_EN = {
     "rosaceus": "rose",
 }
 
-ORATION_LA = re.compile(r"^(Commemoratio|Pro |Ad |Contra |de S\. Maria|In Anniversario)")
-ORATION_EN = re.compile(r"^(Commemoration|For |To |Against |Of |Of the |Collect|In |Prayer)")
+ORATION_LA = re.compile(r"^(Commemoratio|Pro |Ad |Contra |de S\. Maria)")
+ORATION_EN = re.compile(r"^(Commemoration|For |To |Against |Of the |Of St|Of Blessed|Collect )")
 
 
 # ------------------------------------------------------------------ HTML parsing

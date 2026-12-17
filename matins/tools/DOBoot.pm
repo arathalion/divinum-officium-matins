@@ -19,7 +19,7 @@ use FindBin;
 use Cwd qw(abs_path);
 use File::Basename qw(dirname);
 
-our $ENGINE = abs_path(dirname(__FILE__) . '/../../web/cgi-bin/horas');
+our $ENGINE = $ENV{DO_ENGINE_HORAS} || abs_path(dirname(__FILE__) . '/../../web/cgi-bin/horas');
 
 sub run_matins {
   my ($date, $version, $callback, $lang2) = @_;

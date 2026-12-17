@@ -1,0 +1,351 @@
+{
+  "countries": {
+    "us": {
+      "name": "United States",
+      "feasts": [
+        {
+          "id": "us-philip-jesus",
+          "date": "02-05",
+          "latin": "S. Philippi a Jesu Martyris",
+          "local": "St. Philip of Jesus, Martyr",
+          "rank_num": 3,
+          "rank_latin": "Duplex",
+          "dignity": "other",
+          "proprium": false,
+          "common": "C2a",
+          "provisional": true
+        },
+        {
+          "id": "us-turibius",
+          "date": "04-27",
+          "latin": "S. Turibii Episcopi et Confessoris",
+          "local": "St. Turibius of Mogrovejo, Bishop and Confessor",
+          "rank_num": 3,
+          "rank_latin": "Duplex",
+          "dignity": "other",
+          "proprium": false,
+          "common": "C4",
+          "provisional": true
+        },
+        {
+          "id": "us-isidore-farmer",
+          "date": "05-15",
+          "latin": "S. Isidori Agricolae Confessoris",
+          "local": "St. Isidore the Farmer, Confessor",
+          "rank_num": 3,
+          "rank_latin": "Duplex",
+          "dignity": "other",
+          "proprium": false,
+          "common": "C5",
+          "provisional": true
+        },
+        {
+          "id": "us-na-martyrs",
+          "date": "09-26",
+          "latin": "Ss. Isaaci Jogues, Joannis de Brébeuf et Sociorum Martyrum",
+          "local": "Ss. Isaac Jogues, John de Brébeuf, and Companions, Martyrs",
+          "rank_num": 5,
+          "rank_latin": "Duplex II classis",
+          "dignity": "other",
+          "proprium": true,
+          "inherit": "Sancti/09-26",
+          "common": "C3a"
+        },
+        {
+          "id": "us-guadalupe",
+          "date": "12-12",
+          "latin": "In Festo B. Mariae Virginis de Guadalupe",
+          "local": "Our Lady of Guadalupe",
+          "rank_num": 4,
+          "rank_latin": "Duplex majus",
+          "dignity": "bvm",
+          "proprium": false,
+          "inherit": "Sancti/12-12",
+          "common": "C11",
+          "provisional": true
+        },
+        {
+          "id": "us-cabrini",
+          "date": "12-22",
+          "latin": "S. Franciscae Xaveriae Cabrini Virginis",
+          "local": "St. Frances Xavier Cabrini, Virgin",
+          "rank_num": 5,
+          "rank_latin": "Duplex II classis",
+          "dignity": "other",
+          "proprium": true,
+          "inherit": "Sancti/11-13",
+          "common": "C6a"
+        }
+      ]
+    }
+  },
+  "dioceses": {
+    "us-st-louis": {
+      "country": "us",
+      "name": "Archdiocese of St. Louis",
+      "feasts": [
+        {
+          "id": "stl-duchesne",
+          "date": "11-18",
+          "latin": "B. Philippinae Duchesne Virginis",
+          "local": "Bl. Rose Philippine Duchesne, Virgin",
+          "rank_num": 3,
+          "rank_latin": "Duplex",
+          "dignity": "other",
+          "proprium": true,
+          "common": "C6a",
+          "provisional": true
+        }
+      ]
+    },
+    "us-new-orleans": {
+      "country": "us",
+      "name": "Archdiocese of New Orleans",
+      "feasts": [
+        {
+          "id": "nola-prompt-succor",
+          "date": "01-08",
+          "latin": "B. Mariae Virginis a Promptu Succursu",
+          "local": "Our Lady of Prompt Succor",
+          "rank_num": 6,
+          "rank_latin": "Duplex I classis",
+          "dignity": "bvm",
+          "proprium": true,
+          "common": "C11",
+          "provisional": true
+        }
+      ]
+    },
+    "us-los-angeles": {
+      "country": "us",
+      "name": "Archdiocese of Los Angeles",
+      "feasts": [
+        {
+          "id": "la-vibiana",
+          "date": "09-01",
+          "latin": "S. Vibianae Virginis et Martyris",
+          "local": "St. Vibiana, Virgin and Martyr",
+          "rank_num": 6,
+          "rank_latin": "Duplex I classis",
+          "dignity": "other",
+          "proprium": true,
+          "common": "C6",
+          "provisional": true
+        }
+      ]
+    },
+    "us-helena": {
+      "country": "us",
+      "name": "Diocese of Helena",
+      "feasts": [
+        {
+          "id": "hel-helena",
+          "date": "08-18",
+          "latin": "S. Helenae Imperatricis Viduae",
+          "local": "St. Helena, Empress and Widow",
+          "rank_num": 6,
+          "rank_latin": "Duplex I classis",
+          "dignity": "other",
+          "proprium": true,
+          "common": "C7a",
+          "provisional": true
+        }
+      ]
+    },
+    "us-st-cloud": {
+      "country": "us",
+      "name": "Diocese of St. Cloud",
+      "feasts": [
+        {
+          "id": "stc-cloud",
+          "date": "09-07",
+          "latin": "S. Clodoaldi Confessoris",
+          "local": "St. Cloud, Confessor",
+          "rank_num": 6,
+          "rank_latin": "Duplex I classis",
+          "dignity": "other",
+          "proprium": true,
+          "common": "C5",
+          "provisional": true
+        }
+      ]
+    },
+    "us-lincoln": {
+      "country": "us",
+      "name": "Diocese of Lincoln",
+      "feasts": []
+    }
+  },
+  "orders": {
+    "benedictine": {
+      "name": "Order of St. Benedict (Benedictines)",
+      "base_calendars": ["monastic-1930", "monastic-1963", "monastic-1617"],
+      "congregations": {
+        "general": { "name": "General Monastic Calendar", "base_override": null, "feasts": [] },
+        "barroux": { "name": "Abbaye Sainte-Madeleine du Barroux", "base_override": "monastic-1963-barroux", "feasts": [] }
+      }
+    },
+    "dominican": {
+      "name": "Order of Preachers (Dominicans)",
+      "base_calendars": ["dominican-1962"],
+      "congregations": {
+        "general": { "name": "General Dominican Calendar (1962)", "base_override": null, "feasts": [] }
+      }
+    }
+  },
+  "order_attachments": {
+    "benedictine-oblate": {
+      "name": "Benedictine Oblate (Roman Breviary supplement)",
+      "order": "benedictine",
+      "feasts": [
+        {
+          "id": "osb-maurus",
+          "date": "01-15",
+          "latin": "S. Mauri Abbatis",
+          "local": "St. Maurus, Abbot",
+          "rank_num": 4,
+          "rank_latin": "Duplex majus",
+          "dignity": "other",
+          "proprium": false,
+          "common": "C5b"
+        },
+        {
+          "id": "osb-scholastica",
+          "date": "02-10",
+          "latin": "S. Scholasticae Virginis",
+          "local": "St. Scholastica, Virgin",
+          "rank_num": 5,
+          "rank_latin": "Duplex II classis",
+          "dignity": "other",
+          "proprium": false,
+          "inherit": "Sancti/02-10",
+          "common": "C6a"
+        },
+        {
+          "id": "osb-benedict-transitus",
+          "date": "03-21",
+          "latin": "In Transitu S. P. N. Benedicti Abbatis",
+          "local": "Passing of Our Holy Father St. Benedict, Abbot",
+          "rank_num": 6,
+          "rank_latin": "Duplex I classis",
+          "dignity": "other",
+          "proprium": false,
+          "inherit": "Sancti/03-21",
+          "common": "C5b"
+        },
+        {
+          "id": "osb-benedict-solemnity",
+          "date": "07-11",
+          "latin": "Solemnitas S. P. N. Benedicti Abbatis",
+          "local": "Solemnity of Our Holy Father St. Benedict, Abbot",
+          "rank_num": 6,
+          "rank_latin": "Duplex I classis",
+          "dignity": "other",
+          "proprium": false,
+          "inherit": "Sancti/03-21",
+          "common": "C5b"
+        },
+        {
+          "id": "osb-placid",
+          "date": "10-05",
+          "latin": "S. Placidi et Sociorum Martyrum",
+          "local": "St. Placid and Companions, Martyrs",
+          "rank_num": 4,
+          "rank_latin": "Duplex majus",
+          "dignity": "other",
+          "proprium": false,
+          "inherit": "Sancti/10-05",
+          "common": "C3a"
+        },
+        {
+          "id": "osb-all-saints",
+          "date": "11-13",
+          "latin": "Omnium Sanctorum Ordinis S. Benedicti",
+          "local": "All Saints of the Order of St. Benedict",
+          "rank_num": 5,
+          "rank_latin": "Duplex II classis",
+          "dignity": "other",
+          "proprium": false,
+          "common": "C5"
+        }
+      ]
+    },
+    "dominican-tertiary": {
+      "name": "Dominican Tertiary (Roman Breviary supplement)",
+      "order": "dominican",
+      "feasts": [
+        {
+          "id": "op-thomas-aquinas",
+          "date": "03-07",
+          "latin": "S. Thomae Aquinatis Confessoris et Ecclesiae Doctoris",
+          "local": "St. Thomas Aquinas, Confessor and Doctor",
+          "rank_num": 6,
+          "rank_latin": "Duplex I classis",
+          "dignity": "other",
+          "proprium": false,
+          "inherit": "Sancti/03-07",
+          "common": "C5a"
+        },
+        {
+          "id": "op-catherine-siena",
+          "date": "04-30",
+          "latin": "S. Catharinae Senensis Virginis",
+          "local": "St. Catherine of Siena, Virgin",
+          "rank_num": 5,
+          "rank_latin": "Duplex II classis",
+          "dignity": "other",
+          "proprium": false,
+          "inherit": "Sancti/04-30",
+          "common": "C6a"
+        },
+        {
+          "id": "op-dominic",
+          "date": "08-04",
+          "latin": "S. P. N. Dominici Confessoris",
+          "local": "Our Holy Father St. Dominic, Confessor",
+          "rank_num": 6,
+          "rank_latin": "Duplex I classis",
+          "dignity": "other",
+          "proprium": false,
+          "inherit": "Sancti/08-04",
+          "common": "C5"
+        },
+        {
+          "id": "op-rose-lima",
+          "date": "08-30",
+          "latin": "S. Rosae a Sancta Maria Limanae Virginis",
+          "local": "St. Rose of Lima, Virgin",
+          "rank_num": 4,
+          "rank_latin": "Duplex majus",
+          "dignity": "other",
+          "proprium": false,
+          "inherit": "Sancti/08-30",
+          "common": "C6a"
+        },
+        {
+          "id": "op-all-saints",
+          "date": "11-09",
+          "latin": "Omnium Sanctorum Ordinis Praedicatorum",
+          "local": "All Saints of the Order of Preachers",
+          "rank_num": 5,
+          "rank_latin": "Duplex II classis",
+          "dignity": "other",
+          "proprium": false,
+          "common": "C5"
+        },
+        {
+          "id": "op-albert-great",
+          "date": "11-15",
+          "latin": "S. Alberti Magni Episcopi Confessoris et Ecclesiae Doctoris",
+          "local": "St. Albert the Great, Bishop, Confessor and Doctor",
+          "rank_num": 5,
+          "rank_latin": "Duplex II classis",
+          "dignity": "other",
+          "proprium": false,
+          "inherit": "Sancti/11-15",
+          "common": "C4a"
+        }
+      ]
+    }
+  }
+}
