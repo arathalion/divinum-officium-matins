@@ -197,6 +197,7 @@ def build_single_day(
             lang_code,
             lang_dir,
             www_root=ws.tmpdir / "web" / "www",
+            calendar_slug=cal_slug,
         )
         day_rec["differs_from_base"] = _day_signature(base_eng) != _day_signature(custom_eng)
 
@@ -274,6 +275,7 @@ def build_profile_year(
                 lang_code,
                 lang_dir,
                 www_root=ws.tmpdir / "web" / "www",
+                calendar_slug=cal_slug,
             )
             rec["differs_from_base"] = iso in diff_iso_set
             return iso, rec
@@ -303,7 +305,7 @@ def build_profile_year(
 
     ordered_days = {k: rendered_days[k] for k in sorted(rendered_days)}
     ordo_doc = {
-        "schema": 1,
+        "schema": 2,
         "year": year,
         "calendar": cal_slug,
         "calendar_name": cal_name,
