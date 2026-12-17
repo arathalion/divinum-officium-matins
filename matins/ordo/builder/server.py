@@ -157,7 +157,7 @@ def make_handler(app: BuilderApp):
 
 def main():
     host = os.environ.get("BUILDER_HOST", "0.0.0.0")
-    port = int(os.environ.get("BUILDER_PORT", "8080"))
+    port = int(os.environ.get("BUILDER_PORT") or os.environ.get("PORT") or "8080")
     app = BuilderApp()
     server = ThreadingHTTPServer((host, port), make_handler(app))
     print(f"matutinum-ordo-builder listening on {host}:{port} (rules={app.rules_version})", flush=True)
