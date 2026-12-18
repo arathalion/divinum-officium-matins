@@ -41,14 +41,7 @@ from build_corpus import normalise_rank  # noqa: E402
 
 CALENDARS = build_daily.CALENDARS
 LANGUAGES = build_daily.LANGUAGES
-DEFAULT_CALENDARS = [
-    "1954",
-    "divino-afflatu-1962",
-    "1960",
-    "monastic-1930",
-    "monastic-1963",
-    "dominican-1962",
-]
+DEFAULT_CALENDARS = list(CALENDARS.keys())
 HOURS = ["Matutinum", "Laudes", "Prima", "Vespera"]
 
 COLOR_LATIN_TO_EN = {
