@@ -179,7 +179,7 @@ def martyrology_page(la, local, lang_attr):
     def cell(m, head, note):
         if not m:
             return ""
-        out = [f'<p class="head">{self_link("martyrology", head)}</p>']
+        out = [f'<p class="head">{head}</p>']
         out.append(f'<p class="rubric" style="text-align:center">{note}</p>' if note else "")
         if m["heading"]:
             out.append(f'<p class="title">{esc(m["heading"])}</p>')
@@ -192,6 +192,7 @@ def martyrology_page(la, local, lang_attr):
 
     note = "Read at Prime today, announcing tomorrow"
     return ('<section class="martyrology" id="martyrology"><div class="pair">'
+            + link_button("martyrology", "the Martyrology", "head") +
             f'<div class="la" lang="la">{cell(la, "Martyrologium", "")}</div>'
             f'<div class="en" lang="{lang_attr}">{cell(local, "Martyrology", note)}</div>'
             '</div></section>')
@@ -300,26 +301,26 @@ def render_email(day, la_title, title, rank, date, cal_name, vernacular, comms=(
 STAR = ' <span class="star">*</span> '
 
 
-def self_link(anchor, inner):
-    """Text that links to its own block, so a reader can copy a link to it."""
-    return f'<a class="self" href="#{anchor}">{inner}</a>' if anchor else inner
+def link_button(anchor, label, at):
+    """A small link button in the margin of a block: the Worker's script copies the block's
+    address on a click; without it, the link goes to the block. `at` (head, nocturn, line)
+    sets how far down the row the button sits, to line up with the first line of text."""
+    return (f'<a class="anchor at-{at}" href="#{anchor}" aria-label="Copy link to {esc(label)}"'
+            f' title="Copy link"></a>')
 
 
-def page_cell(kind, items, anchor=None):
+def page_cell(kind, items):
     if kind == "resp":
         out = []
         for i in items:
             if i[0] == "R":
                 t = esc(i[1]) + (f' <span class="star">*</span> {esc(i[2])}' if i[2] else "")
-                mark = self_link(anchor if not out else None, f'℟.{" br." if len(i) > 3 else ""}')
-                out.append(f'<p><span class="rv">{mark}</span> {t}</p>')
+                out.append(f'<p><span class="rv">℟.{" br." if len(i) > 3 else ""}</span> {t}</p>')
             else:
                 out.append(f'<p><span class="rv">℣.</span> {esc(i[1]).replace(" * ", STAR)}</p>')
         return "".join(out)
     if kind == "text":
         return "".join(f"<p>{esc(i)}</p>" for i in items)
-    if kind in ("head", "tedeum"):
-        return "".join(f'<p class="{kind}">{self_link(anchor, esc(i))}</p>' for i in items)
     return "".join(f'<p class="{kind}">{esc(i)}</p>' for i in items)
 
 
@@ -352,22 +353,25 @@ def render_page(la_title, title, rank, date, lessons_pairs, lang_attr, comms=(),
             if nocturn:
                 parts.append("</section>")
             if noc:
-                la_h, en_h = (self_link(f"nocturn-{noc}", h) for h in NOCTURNS[noc - 1])
-                parts.append(f'<section class="nocturn" id="nocturn-{noc}">'
-                             f'<div class="pair"><div class="la" lang="la"><p class="head nocturn">{la_h}</p></div>'
+                la_h, en_h = NOCTURNS[noc - 1]
+                parts.append(f'<section class="nocturn" id="nocturn-{noc}"><div class="pair">'
+                             + link_button(f"nocturn-{noc}", f"the {en_h}", "nocturn") +
+                             f'<div class="la" lang="la"><p class="head nocturn">{la_h}</p></div>'
                              f'<div class="en" lang="{lang_attr}"><p class="head nocturn">{en_h}</p></div></div>')
             nocturn = noc
         parts.append(f'<section class="lesson" id="lesson-{n}">')
-        seen = set()
+        head = rows[0][2][0] if rows[0][2] else rows[0][1][0]  # e.g. "Lesson IV"
+        links = {"head": (f"lesson-{n}", head, "head"),
+                 "resp": (f"responsory-{n}", f"the responsory after {head}", "line"),
+                 "tedeum": ("te-deum", "the Te Deum", "line")}
         for kind, a, b in rows:
-            # The responsory takes several rows: the first carries its id and link.
-            anchor = None if kind in seen else {"head": f"lesson-{n}", "resp": f"responsory-{n}",
-                                                "tedeum": "te-deum"}.get(kind)
-            seen.add(kind)
+            # The responsory takes several rows: the first carries its id and button.
+            anchor, label, at = links.pop(kind, (None, None, None))
             attrs = f' id="{anchor}"' if anchor and kind != "head" else ""
-            parts.append(f'<div class="pair{" resp" if kind == "resp" else ""}"{attrs}>'
-                         f'<div class="la" lang="la">{page_cell(kind, a, anchor)}</div>'
-                         f'<div class="en" lang="{lang_attr}">{page_cell(kind, b, anchor)}</div></div>')
+            button = link_button(anchor, label, at) if anchor else ""
+            parts.append(f'<div class="pair{" resp" if kind == "resp" else ""}"{attrs}>{button}'
+                         f'<div class="la" lang="la">{page_cell(kind, a)}</div>'
+                         f'<div class="en" lang="{lang_attr}">{page_cell(kind, b)}</div></div>')
         parts.append("</section>")
     if nocturn:
         parts.append("</section>")
