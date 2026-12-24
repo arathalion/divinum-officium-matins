@@ -310,6 +310,12 @@ class TestScriptIntegration(unittest.TestCase):
             self.assertIsNone(re.search(r"\d", t), f"Digits remained in segment: {t!r}")
             self.assertEqual(S.clean(t), t, f"clean() was not idempotent on: {t!r}")
 
+    def test_inline_rubrics_are_not_read(self):
+        self.assertEqual(
+            S.clean("nine months were passed after His conception, /:all kneel down:/ was born of the Virgin Mary"),
+            "nine months were passed after His conception, was born of the Virgin Mary")
+        self.assertEqual(S.clean("factus Homo. /:Hic autem in tono passionis::/ Nativitas"), "factus Homo. Nativitas")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

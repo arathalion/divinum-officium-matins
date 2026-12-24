@@ -79,6 +79,23 @@ def esc(s):
     return html.escape(s or "", quote=False)
 
 
+# Divinum Officium marks a rubric inside a passage as "/:all kneel down:/".
+INLINE_RUBRIC = re.compile(r"/:\s*(.*?)\s*:/")
+
+
+def prose(s, attrs='class="rubric"'):
+    """Escaped text, with any rubric inside it set as one (the email passes its own style)."""
+    return INLINE_RUBRIC.sub(rf"<span {attrs}>\1</span>", esc(s))
+
+
+def prose_email(s):
+    return prose(s, f'style="color:{RED};font-style:italic;font-size:15px"')
+
+
+def prose_text(s):
+    return INLINE_RUBRIC.sub(r"[\1]", s)
+
+
 # ---------------------------------------------------------------- titles
 
 def load_corpus_titles():
@@ -150,7 +167,7 @@ def martyrology_html_email(m):
            f'Read at Prime today, announcing tomorrow</p>']
     if m["heading"]:
         out.append(f'<p style="margin:0 0 10px;text-align:center;font-style:italic">{esc(m["heading"])}</p>')
-    out += [f'<p style="margin:0 0 10px">{esc(e)}</p>' for e in m["entries"]]
+    out += [f'<p style="margin:0 0 10px">{prose_email(e)}</p>' for e in m["entries"]]
     for sign, t in (("℣.", m["closing"]), ("℟.", m["response"])):
         if t:
             out.append(f'<p style="margin:0 0 4px;padding-left:1.4em;text-indent:-1.4em">'
@@ -164,7 +181,7 @@ def martyrology_text(m):
     lines = ["MARTYROLOGY (read at Prime today, announcing tomorrow)"]
     if m["heading"]:
         lines.append(m["heading"])
-    lines += m["entries"]
+    lines += [prose_text(e) for e in m["entries"]]
     if m["closing"]:
         lines.append("V. " + m["closing"])
     if m["response"]:
@@ -183,7 +200,7 @@ def martyrology_page(la, local, lang_attr):
         out.append(f'<p class="rubric" style="text-align:center">{note}</p>' if note else "")
         if m["heading"]:
             out.append(f'<p class="title">{esc(m["heading"])}</p>')
-        out += [f"<p>{esc(e)}</p>" for e in m["entries"]]
+        out += [f"<p>{prose(e)}</p>" for e in m["entries"]]
         if m["closing"]:
             out.append(f'<p><span class="rv">℣.</span> {esc(m["closing"])}</p>')
         if m["response"]:
@@ -213,13 +230,13 @@ def email_lesson(n, les, kind=None):
             out.append(f'<p style="margin:0 0 8px;text-align:center;font-size:14px;font-style:italic;color:#555">{esc(b["source"])}</p>')
         paras = (L.verses_as_prose(b["verses"]) if b["verses"] else []) + b["paras"]
         for p in paras:
-            out.append(f'<p style="margin:0 0 10px">{esc(p)}</p>')
+            out.append(f'<p style="margin:0 0 10px">{prose_email(p)}</p>')
     for item in les["responsory"]:
         if item[0] == "R":
-            t = esc(item[1]) + (f' <span style="color:{RED}">*</span> {esc(item[2])}' if item[2] else "")
+            t = prose_email(item[1]) + (f' <span style="color:{RED}">*</span> {prose_email(item[2])}' if item[2] else "")
             sign = "℟. br." if len(item) > 3 else "℟."
         else:
-            t = esc(item[1]).replace(" * ", f' <span style="color:{RED}">*</span> ')
+            t = prose_email(item[1]).replace(" * ", f' <span style="color:{RED}">*</span> ')
             sign = "℣."
         out.append(f'<p style="margin:0 0 4px;padding-left:1.4em;text-indent:-1.4em">'
                    f'<span style="color:{RED};font-weight:bold">{sign}</span> {t}</p>')
@@ -229,7 +246,7 @@ def email_lesson(n, les, kind=None):
 
 
 def email_text_lesson(n, les, kind=None):
-    t = L.to_text(n, les, "english")
+    t = prose_text(L.to_text(n, les, "english"))
     return t.replace("Lesson I", SINGLE[kind][1], 1) if kind in SINGLE else t
 
 
@@ -314,13 +331,13 @@ def page_cell(kind, items):
         out = []
         for i in items:
             if i[0] == "R":
-                t = esc(i[1]) + (f' <span class="star">*</span> {esc(i[2])}' if i[2] else "")
+                t = prose(i[1]) + (f' <span class="star">*</span> {prose(i[2])}' if i[2] else "")
                 out.append(f'<p><span class="rv">℟.{" br." if len(i) > 3 else ""}</span> {t}</p>')
             else:
-                out.append(f'<p><span class="rv">℣.</span> {esc(i[1]).replace(" * ", STAR)}</p>')
+                out.append(f'<p><span class="rv">℣.</span> {prose(i[1]).replace(" * ", STAR)}</p>')
         return "".join(out)
     if kind == "text":
-        return "".join(f"<p>{esc(i)}</p>" for i in items)
+        return "".join(f"<p>{prose(i)}</p>" for i in items)
     return "".join(f'<p class="{kind}">{esc(i)}</p>' for i in items)
 
 

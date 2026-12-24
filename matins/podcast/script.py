@@ -419,6 +419,7 @@ def spoken_numbers(s):
 
 
 def clean(s):
+    s = re.sub(r"\s*/:.*?:/", "", s)  # a rubric inside the text ("/:all kneel down:/") is not read aloud
     s = martyrology_heading(s)
     s = references(s)
     s = s.replace("\x01", "").replace("\x02", "") if SPEAK_REFERENCES else drop_references(s)
