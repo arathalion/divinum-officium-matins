@@ -94,7 +94,7 @@ jobs:
     permissions:
       contents: read
     env:
-      R2_ACCOUNT_ID: 4fdd6f78581627b29dddc8606767ce1e
+      R2_ACCOUNT_ID: e067e7f529567ae252d7aa5c24bfe94d
       R2_BUCKET: matutinum
       R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
